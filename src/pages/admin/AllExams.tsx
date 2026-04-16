@@ -11,9 +11,8 @@ interface Exam {
 }
 
 const mockExams: Exam[] = [
-  { id: '1', title: 'Ujian Akhir Semester - Web', teacher: 'Andi Pratama, M.Kom', date: '2024-04-20', duration: 60, status: 'aktif' },
-  { id: '2', title: 'Kuis Basis Data', teacher: 'Andi Pratama, M.Kom', date: '2024-04-15', duration: 30, status: 'selesai' },
-  { id: '3', title: 'Ujian Tengah Semester - MTK', teacher: 'Drs. Bambang Wijaya', date: '2024-05-01', duration: 90, status: 'draft' },
+  { id: '1', title: 'Ujian IPS (Ilmu Pengetahuan Sosial)', teacher: 'Drs. Bambang Wijaya', date: '2026-04-16', duration: 60, status: 'aktif' },
+  { id: '2', title: 'Ujian IPA (Ilmu Pengetahuan Alam)', teacher: 'Andi Pratama, M.Kom', date: '2026-04-16', duration: 60, status: 'aktif' },
 ];
 
 export default function AllExams() {

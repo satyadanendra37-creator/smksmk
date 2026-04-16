@@ -23,6 +23,7 @@ import UserManagement from './pages/admin/UserManagement';
 import StudentData from './pages/admin/StudentData';
 import TeacherData from './pages/admin/TeacherData';
 import AllExams from './pages/admin/AllExams';
+import StudentGradeList from './pages/admin/StudentGradeList';
 import GradeSummary from './pages/admin/GradeSummary';
 
 // Protected Route Component
@@ -123,6 +124,7 @@ export default function App() {
           <Route path="admin/students" element={<StudentData />} />
           <Route path="admin/teachers" element={<TeacherData />} />
           <Route path="admin/exams" element={<AllExams />} />
+          <Route path="admin/student-grades" element={<StudentGradeList />} />
           <Route path="admin/grades" element={<GradeSummary />} />
           
           {/* Guru Routes */}

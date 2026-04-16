@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Plus, Search, Edit2, Trash2, GraduationCap } from 'lucide-react';
+import { Plus, Search, Edit2, Trash2, GraduationCap, X } from 'lucide-react';
 
 interface Student {
   id: string;
@@ -17,7 +17,17 @@ const mockStudents: Student[] = [
 
 export default function StudentData() {
   const [searchTerm, setSearchTerm] = useState('');
-  const [students] = useState<Student[]>(mockStudents);
+  const [students, setStudents] = useState<Student[]>(mockStudents);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingStudent, setEditingStudent] = useState<Student | null>(null);
+  const [studentToDelete, setStudentToDelete] = useState<string | null>(null);
+
+  // Form state
+  const [formData, setFormData] = useState({
+    nis: '',
+    name: '',
+    class: ''
+  });
 
   const filteredStudents = students.filter(student => 
     student.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -25,15 +35,152 @@ export default function StudentData() {
     student.class.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  const handleOpenModal = (student?: Student) => {
+    if (student) {
+      setEditingStudent(student);
+      setFormData({
+        nis: student.nis,
+        name: student.name,
+        class: student.class
+      });
+    } else {
+      setEditingStudent(null);
+      setFormData({ nis: '', name: '', class: '' });
+    }
+    setIsModalOpen(true);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (editingStudent) {
+      setStudents(students.map(s => s.id === editingStudent.id ? { ...s, ...formData } : s));
+      alert('Data siswa berhasil diperbarui!');
+    } else {
+      const newStudent: Student = {
+        id: Math.random().toString(36).substr(2, 9),
+        ...formData
+      };
+      setStudents([...students, newStudent]);
+      alert('Data siswa berhasil ditambahkan!');
+    }
+    setIsModalOpen(false);
+    setFormData({ nis: '', name: '', class: '' });
+    setEditingStudent(null);
+  };
+
+  const handleDelete = () => {
+    if (studentToDelete) {
+      setStudents(students.filter(s => s.id !== studentToDelete));
+      setStudentToDelete(null);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <h1 className="text-2xl font-bold text-gray-900">Data Siswa</h1>
-        <button className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-600 hover:bg-red-700">
+        <button 
+          onClick={() => handleOpenModal()}
+          className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-600 hover:bg-red-700"
+        >
           <Plus className="mr-2 h-4 w-4" />
           Tambah Siswa
         </button>
       </div>
+
+      {/* Modal Tambah/Edit Siswa */}
+      {isModalOpen && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg shadow-xl w-full max-w-md overflow-hidden">
+            <div className="flex justify-between items-center p-6 border-b border-gray-100">
+              <h2 className="text-xl font-bold text-gray-900">{editingStudent ? 'Edit Data Siswa' : 'Tambah Siswa Baru'}</h2>
+              <button onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-gray-600">
+                <X size={24} />
+              </button>
+            </div>
+            
+            <form onSubmit={handleSubmit} className="p-6 space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">NIS</label>
+                <input
+                  type="text"
+                  required
+                  value={formData.nis}
+                  onChange={(e) => setFormData({ ...formData, nis: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-red-500 focus:border-red-500"
+                  placeholder="2024xxx"
+                />
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap</label>
+                <input
+                  type="text"
+                  required
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-red-500 focus:border-red-500"
+                  placeholder="Contoh: Ahmad Fauzi"
+                />
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Kelas</label>
+                <input
+                  type="text"
+                  required
+                  value={formData.class}
+                  onChange={(e) => setFormData({ ...formData, class: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-red-500 focus:border-red-500"
+                  placeholder="Contoh: XII TKJ 1"
+                />
+              </div>
+              
+              <div className="pt-4 flex gap-3">
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(false)}
+                  className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 font-medium"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  className="flex-1 px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 font-medium"
+                >
+                  Simpan
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Konfirmasi Hapus */}
+      {studentToDelete && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[60] p-4">
+          <div className="bg-white rounded-lg shadow-xl w-full max-w-sm overflow-hidden">
+            <div className="p-6">
+              <h3 className="text-lg font-bold text-gray-900 mb-2">Konfirmasi Hapus</h3>
+              <p className="text-sm text-gray-500">Apakah Anda yakin ingin menghapus data siswa ini? Tindakan ini tidak dapat dibatalkan.</p>
+            </div>
+            <div className="bg-gray-50 px-6 py-4 flex justify-end gap-3">
+              <button
+                onClick={() => setStudentToDelete(null)}
+                className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-md"
+              >
+                Batal
+              </button>
+              <button
+                onClick={handleDelete}
+                className="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-md"
+              >
+                Hapus
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="bg-white shadow rounded-lg overflow-hidden">
         <div className="p-4 border-b border-gray-200">
@@ -81,10 +228,16 @@ export default function StudentData() {
                     {student.class}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                    <button className="text-indigo-600 hover:text-indigo-900 mr-3">
+                    <button 
+                      onClick={() => handleOpenModal(student)}
+                      className="text-indigo-600 hover:text-indigo-900 mr-3"
+                    >
                       <Edit2 className="h-4 w-4" />
                     </button>
-                    <button className="text-red-600 hover:text-red-900">
+                    <button 
+                      onClick={() => setStudentToDelete(student.id)}
+                      className="text-red-600 hover:text-red-900"
+                    >
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </td>
